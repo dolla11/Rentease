@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Travel Agency | Explore the World</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <h2>Travel<span>Agency</span></h2>
+        <div class="nav-links">
+            <a href="#trips">Explore Trips</a>
+            <a href="login.html">Login</a>
+            <a href="signup.html">Sign Up</a>
+            <a href="home.html">My Account</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <h1>Discover Your Next Adventure</h1>
+
+        <p>
+            Explore amazing destinations and find your perfect trip.
+        </p>
+
+        <a href="#trips" class="hero-btn">Explore Now</a>
+    </header>
+
+    <!-- Available Trips -->
+    <section id="trips" class="trips-section">
+
+        <h2>Our Available Trips</h2>
+
+        <p class="section-description">
+            Browse our destinations and start planning your next journey.
+        </p>
+
+        <button onclick="getTrips()">View Available Trips</button>
+
+        <!-- Trips will be displayed here -->
+        <div id="result" class="trips-container">
+
+            <p class="placeholder">
+                Click "View Available Trips" to explore our destinations.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Travel Agency. All rights reserved.</p>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>

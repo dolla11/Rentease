@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="container">
+  <div class="form-card home-card">
+    <h2 id="welcomeText">Loading...</h2>
+    <p id="roleText" class="section-description"></p>
+
+    <button onclick="window.location.href='index.html#trips'">Browse Trips</button>
+    <button id="logoutBtn" style="display:none">Logout</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+  const welcomeText = document.getElementById("welcomeText");
+  const roleText = document.getElementById("roleText");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  async function loadUser() {
+    try {
+      const res = await fetch(`${API}/auth/me`, {
+        method: "GET",
+        credentials: "include" // send cookie
+      });
+
+      if (res.status === 401) {
+        window.location.href = "login.html"; // not logged in
+        return;
+      }
+
+      const data = await res.json();
+      console.log(data);
+      welcomeText.textContent = "Welcome " + data.user.USERNAME;
+      roleText.textContent = data.user.EMAIL + " (" + data.user.ROLE + ")";
+      logoutBtn.style.display = "inline-block";
+    } catch (err) {
+      welcomeText.textContent = "Cannot connect to server";
+    }
+  }
+
+  logoutBtn.addEventListener("click", async () => {
+    await fetch(`${API}/auth/logout`, { method: "POST", credentials: "include" });
+    window.location.href = "login.html";
+  });
+
+  loadUser();
+</script>
+</body>
+</html>
