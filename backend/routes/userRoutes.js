@@ -4,8 +4,7 @@ const {
   createUser,
   retrieveUserById,
   updateUserById,
-  deleteUserById,
-  getEmployeesAndManagers
+  deleteUserById
 } = require('../controllers/userController');
 
 const { verifyToken, verifyAdmin } = require('../middlewares/authMiddlewares');
@@ -18,10 +17,6 @@ userRouter.use(verifyToken, verifyAdmin);
 // All users
 userRouter.post('/', createUser)        // Add new user
 userRouter.get('/', retrieveAllUsers);  // Get all users
-
-// FIX: moved above '/:id' so 'managers' is not treated as an ID
-// Get employees and their managers
-userRouter.get('/managers', getEmployeesAndManagers);
 
 // Specific user
 userRouter.get('/:id', retrieveUserById); // Get a specific user

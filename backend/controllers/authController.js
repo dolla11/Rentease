@@ -71,11 +71,11 @@ const registerUser = async (req, res) => {
             cleanUsername,
             cleanEmail,
             hashedPassword,
-            'user'
+            'tenant'
         ]);
 
         // create token
-        const token = signToken(result.insertId, 'user');
+        const token = signToken(result.insertId, 'tenant');
 
         // set token in cookie
         // FIX: Secure, HttpOnly, SameSite=Strict, 1 hour (utils/cookieOptions.js)

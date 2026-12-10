@@ -7,7 +7,7 @@ const {
 // Retrieve all users
 const retrieveAllUsers = async (req, res) => {
     try {
-        const query = "SELECT ID, USERNAME, EMAIL, ROLE, MANAGER_ID FROM USERS";
+        const query = "SELECT ID, USERNAME, EMAIL, ROLE FROM USERS";
         const [users] = await db.query(query);
     
         return res.status(200).json({
@@ -71,7 +71,7 @@ const createUser = async (req, res) => {
 // Retrieve a specific user by ID
 const retrieveUserById = async (req, res) => {
     const id = req.params.id;
-    const query = `SELECT ID, USERNAME, EMAIL, ROLE, MANAGER_ID FROM USERS WHERE ID = ?`;
+    const query = `SELECT ID, USERNAME, EMAIL, ROLE FROM USERS WHERE ID = ?`;
 
     try {
         const [users] = await db.query(query, [id]);
@@ -192,37 +192,10 @@ const deleteUserById = async (req, res) => {
     }
 };
 
-const getEmployeesAndManagers = async (req, res) => {
-    try {
-        const query = `SELECT
-            e.ID,
-            e.USERNAME AS Employee,
-            m.USERNAME AS Manager
-
-            FROM USERS AS e
-
-            LEFT JOIN USERS AS m
-                ON e.MANAGER_ID = m.ID;
-        `;
-        const [users] = await db.query(query);
-
-        return res.status(200).json({
-            status: "success",
-            results: users.length,
-            data: users
-        });
-    } catch (error) {
-        return res.status(500).json({
-            message: "Database error",
-        });
-    }
-}
-
 module.exports = {
     retrieveAllUsers,
     createUser,
     retrieveUserById,
     updateUserById,
-    deleteUserById,
-    getEmployeesAndManagers
+    deleteUserById
 };
