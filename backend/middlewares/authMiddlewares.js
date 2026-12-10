@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 
+// Checks that the request has a valid JWT cookie (authentication)
 const verifyToken = (req, res, next) => {
     const token = req.cookies.jwt;
 
@@ -26,14 +27,16 @@ const verifyToken = (req, res, next) => {
 
 }
 
-const verifyAdmin = (req, res, next) =>{
-    verifyToken(req, res, ()=>{
-        if (req.user.role != 'admin'){
-            return res.status(403).json({
-                message: "Access denied: admin only"
-            });
-        }
-    });
+// Checks that the logged-in user is an admin (authorization)
+// FIX: the base version called next() outside the check, so a normal
+// user got the 403 message AND still reached the admin route.
+// Now it is used after verifyToken: verifyToken, verifyAdmin
+const verifyAdmin = (req, res, next) => {
+    if (!req.user || req.user.role !== 'admin') {
+        return res.status(403).json({
+            message: "Access denied: admin only"
+        });
+    }
 
     next();
 }

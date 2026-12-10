@@ -9,11 +9,12 @@ const {
     validatePassword
 } = require('../utils/validators');
 const signToken = require('../utils/signToken')
+const { cookieOptions, clearCookieOptions } = require('../utils/cookieOptions');
 
 dotenv.config();
 
 const registerUser = async (req, res) => {
-    const { username, email, password } = req.body;
+    const { username, email, password } = req.body || {};
 
     // 1. Clean input
     const cleanUsername = sanitizeInput(username);
@@ -77,16 +78,13 @@ const registerUser = async (req, res) => {
         const token = signToken(result.insertId, 'user');
 
         // set token in cookie
-        res.cookie('jwt', token, {
-            httpOnly: true,
-            secure: false, // Set to true in production
-            sameSite: 'lax', // Adjust based on your needs
-            maxAge: 60 * 60 * 1000 // 1 hour
-        });
+        // FIX: Secure, HttpOnly, SameSite=Strict, 1 hour (utils/cookieOptions.js)
+        res.cookie('jwt', token, cookieOptions);
 
         return res.status(201).json({
-            message: 'User registered successfully',
-            token: token
+            message: 'User registered successfully'
+            // FIX: the token is no longer sent in the JSON body,
+            // it only travels in the HttpOnly cookie
         });
 
     } catch (error) {
@@ -103,7 +101,7 @@ const registerUser = async (req, res) => {
 };
 
 const loginUser = async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
     const cleanEmail = sanitizeInput(email);
 
@@ -147,12 +145,8 @@ const loginUser = async (req, res) => {
         const token = signToken(user.ID, user.ROLE);
 
         // Set token in cookie
-        res.cookie('jwt', token, {
-            httpOnly: true,
-            secure: false, // Set to true in production
-            sameSite: 'lax', 
-            maxAge: 60 * 60 * 1000 // 1 hour
-        });
+        // FIX: Secure, HttpOnly, SameSite=Strict, 1 hour (utils/cookieOptions.js)
+        res.cookie('jwt', token, cookieOptions);
 
         return res.status(200).json({
             message: 'User logged in successfully',
@@ -172,11 +166,7 @@ const loginUser = async (req, res) => {
 };
 
 const logoutUser = (req, res) => {
-    res.clearCookie('jwt', {
-        httpOnly: true,
-        secure: false, // Set to true in production
-        sameSite: 'lax'
-    });
+    res.clearCookie('jwt', clearCookieOptions);
 
     return res.status(200).json({
         message: 'User logged out successfully'

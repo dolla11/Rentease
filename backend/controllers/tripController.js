@@ -2,7 +2,7 @@ const { db } = require('../db');
 
 const retrieveAllTrips = async (req, res) => {
     try {
-        query = "SELECT * FROM TRIPS";
+        const query = "SELECT * FROM TRIPS"; // FIX: missing const
         const [trips] = await db.query(query);
     
         return res.status(200).json({

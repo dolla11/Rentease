@@ -4,6 +4,7 @@ const {
     loginUser,
     logoutUser
 } = require('../controllers/authController');
+const { loginLimiter } = require('../middlewares/rateLimiter');
 
 const authRouter = express.Router();
 
@@ -11,7 +12,7 @@ const authRouter = express.Router();
 authRouter.post('/register', registerUser);
 
 // Login a user
-authRouter.post('/login', loginUser);
+authRouter.post('/login', loginLimiter, loginUser);
 
 // Logout a user
 authRouter.post('/logout', logoutUser);
