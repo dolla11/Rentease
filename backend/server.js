@@ -2,6 +2,7 @@ const https = require('https');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const bcrypt = require('bcrypt');
 const { app } = require('./index.js');
 const {
   db,
@@ -15,6 +16,22 @@ const {
 } = require('./db.js');
 const dotenv = require('dotenv');
 dotenv.config();
+
+// Creates the first admin account from .env, only if no admin exists yet.
+// Public sign up can only create tenants and landlords.
+async function createDefaultAdmin() {
+  const [admins] = await db.query(`SELECT ID FROM USERS WHERE ROLE = 'admin' LIMIT 1`);
+
+  if (admins.length > 0 || !process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+    return;
+  }
+
+  const hashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
+  const query = `INSERT INTO USERS (USERNAME, EMAIL, PASSWORD, ROLE) VALUES (?, ?, ?, 'admin')`;
+  await db.query(query, ['admin', process.env.ADMIN_EMAIL.trim().toLowerCase(), hashedPassword]);
+
+  console.log('Default admin account created.');
+}
 
 async function startServer() {
   try {
@@ -38,6 +55,8 @@ async function startServer() {
 
     await db.query(createAuthLogTable);
     console.log('Auth logs table created or already exists.');
+
+    await createDefaultAdmin();
 
     // HTTPS: the certificate and key are in the certs folder (not uploaded to GitHub)
     const httpsOptions = {
