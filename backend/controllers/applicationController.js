@@ -5,6 +5,7 @@ const {
     validateDate,
     isValidId
 } = require('../utils/validators');
+const { notifyUser } = require('../utils/notifications');
 
 const applicationSelect = `
     SELECT
@@ -17,6 +18,7 @@ const applicationSelect = `
         p.ID AS propertyId,
         p.TITLE AS propertyTitle,
         p.CITY AS city,
+        p.LANDLORD_ID AS landlordId,
         t.ID AS tenantId,
         t.USERNAME AS tenantName,
         t.EMAIL AS tenantEmail
@@ -51,6 +53,12 @@ const createApplication = async (req, res) => {
         const [result] = await db.query(query, [Number(listingId), req.user.id, cleanText(message) || null]);
 
         const [created] = await db.query(applicationSelect + ` WHERE a.ID = ?`, [result.insertId]);
+
+        notifyUser(created[0].landlordId, {
+            type: 'new_application',
+            applicationId: created[0].id,
+            propertyTitle: created[0].propertyTitle
+        });
 
         return res.status(201).json({
             message: "Application sent successfully",
@@ -174,12 +182,24 @@ const acceptApplication = async (req, res) => {
         await connection.query(`UPDATE LISTINGS SET STATUS = 'rented' WHERE ID = ?`, [application.LISTING_ID]);
 
         // 4. Reject the other pending applications for the same listing
+        const [others] = await connection.query(
+            `SELECT TENANT_ID FROM APPLICATIONS WHERE LISTING_ID = ? AND ID <> ? AND STATUS = 'pending'`,
+            [application.LISTING_ID, id]
+        );
         await connection.query(
             `UPDATE APPLICATIONS SET STATUS = 'rejected' WHERE LISTING_ID = ? AND ID <> ? AND STATUS = 'pending'`,
             [application.LISTING_ID, id]
         );
 
         await connection.commit();
+
+        // Live notifications only after the commit succeeded
+        const [titleRows] = await db.query(`SELECT TITLE FROM PROPERTIES WHERE ID = ?`, [application.PROPERTY_ID]);
+        const propertyTitle = titleRows.length ? titleRows[0].TITLE : 'the property';
+        notifyUser(application.TENANT_ID, { type: 'application_status', status: 'accepted', propertyTitle: propertyTitle });
+        others.forEach((other) => {
+            notifyUser(other.TENANT_ID, { type: 'application_status', status: 'rejected', propertyTitle: propertyTitle });
+        });
 
         return res.status(200).json({
             message: "Application accepted and lease created",
@@ -220,6 +240,13 @@ const rejectApplication = async (req, res) => {
         }
 
         await db.query(`UPDATE APPLICATIONS SET STATUS = 'rejected' WHERE ID = ?`, [id]);
+
+        const [titleRows] = await db.query(`SELECT TITLE FROM PROPERTIES WHERE ID = ?`, [application.PROPERTY_ID]);
+        notifyUser(application.TENANT_ID, {
+            type: 'application_status',
+            status: 'rejected',
+            propertyTitle: titleRows.length ? titleRows[0].TITLE : 'the property'
+        });
 
         return res.status(200).json({
             message: "Application rejected"

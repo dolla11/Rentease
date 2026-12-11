@@ -1,69 +1,61 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Travel Agency | Explore the World</title>
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="RentEase: find a rental, manage your properties and report maintenance problems in one place." />
+  <title>RentEase | Find Your Next Home</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
+  <nav class="navbar" id="navbar"></nav>
 
-    <!-- Navigation -->
-    <nav class="navbar">
-        <h2>Travel<span>Agency</span></h2>
-        <div class="nav-links">
-            <a href="#trips">Explore Trips</a>
-            <a href="login.html">Login</a>
-            <a href="signup.html">Sign Up</a>
-            <a href="home.html">My Account</a>
-        </div>
-    </nav>
+  <header class="hero">
+    <h1>Find Your Next Home</h1>
+    <p>Browse approved rentals, apply online and report problems straight to your landlord.</p>
+    <a href="#listings" class="hero-btn">Browse Rentals</a>
+  </header>
 
-    <!-- Hero Section -->
-    <header class="hero">
-        <h1>Discover Your Next Adventure</h1>
+  <main class="page" id="listings">
+    <h2>Available Rentals</h2>
+    <p class="section-description">Every listing is checked by an admin before it is published.</p>
 
-        <p>
-            Explore amazing destinations and find your perfect trip.
-        </p>
+    <form id="filterForm" class="filters">
+      <div class="input-group">
+        <label for="filterCity">City</label>
+        <input type="text" id="filterCity" placeholder="e.g. Cairo" />
+      </div>
+      <div class="input-group">
+        <label for="filterMaxRent">Max rent (EGP / month)</label>
+        <input type="number" id="filterMaxRent" min="1" placeholder="e.g. 15000" />
+      </div>
+      <div class="input-group">
+        <label for="filterBedrooms">Min bedrooms</label>
+        <select id="filterBedrooms">
+          <option value="">Any</option>
+          <option value="1">1+</option>
+          <option value="2">2+</option>
+          <option value="3">3+</option>
+          <option value="4">4+</option>
+        </select>
+      </div>
+      <button type="submit">Search</button>
+      <button type="button" class="btn-light" id="clearFilters">Clear</button>
+    </form>
 
-        <a href="#trips" class="hero-btn">Explore Now</a>
-    </header>
+    <p class="error" id="listingsError"></p>
+    <div id="result" class="cards">
+      <p class="placeholder">Loading rentals...</p>
+    </div>
+  </main>
 
-    <!-- Available Trips -->
-    <section id="trips" class="trips-section">
+  <footer>
+    <p>&copy; 2026 RentEase. All rights reserved.</p>
+  </footer>
 
-        <h2>Our Available Trips</h2>
-
-        <p class="section-description">
-            Browse our destinations and start planning your next journey.
-        </p>
-
-        <button onclick="getTrips()">View Available Trips</button>
-
-        <!-- Trips will be displayed here -->
-        <div id="result" class="trips-container">
-
-            <p class="placeholder">
-                Click "View Available Trips" to explore our destinations.
-            </p>
-
-        </div>
-
-    </section>
-
-    <!-- Footer -->
-    <footer>
-        <p>&copy; 2026 Travel Agency. All rights reserved.</p>
-    </footer>
-
-    <script src="config.js"></script>
-    <script src="script.js"></script>
-
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="listings.js"></script>
 </body>
 </html>

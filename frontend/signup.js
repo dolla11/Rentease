@@ -1,12 +1,18 @@
+// Sign up form (based on the base project's signup.js)
+renderNavbar(null);
+
 document.getElementById("signupForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
+  const role = document.getElementById("signupRole").value;
   const name = document.getElementById("signupName").value.trim();
   const email = document.getElementById("signupEmail").value.trim();
+  const phone = document.getElementById("signupPhone").value.trim();
   const password = document.getElementById("signupPassword").value; // never trim passwords
 
   const nameErr = document.getElementById("nameErr");
   const emailErr = document.getElementById("signupEmailErr");
+  const phoneErr = document.getElementById("phoneErr");
   const passErr = document.getElementById("signupPassErr");
   let valid = true;
 
@@ -20,6 +26,12 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
     valid = false;
   } else emailErr.innerText = "";
 
+  // Same rule as the backend: 7 to 15 digits, optional +
+  if (phone && !/^\+?\d{7,15}$/.test(phone)) {
+    phoneErr.innerText = "Phone must be 7 to 15 digits";
+    valid = false;
+  } else phoneErr.innerText = "";
+
   // Same rule as the backend: 8+ chars, upper, lower, number, special
   const strong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
   if (!strong.test(password)) {
@@ -29,25 +41,16 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
 
   if (!valid) return;
 
-  try {
-    const res = await fetch(`${API}/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      // backend expects "username", not "name"
-      body: JSON.stringify({ username: name, email, password })
-    });
+  // backend expects "username", not "name"
+  const body = { username: name, email, password, role };
+  if (phone) body.phone = phone;
 
-    const data = await res.json().catch(() => ({}));
+  const res = await api("/auth/register", "POST", body);
 
-    if (res.ok) {
-      // backend already set the login cookie
-      window.location.href = "home.html";
-    } else {
-      passErr.innerText = data.message || "Signup failed";
-    }
-  } catch (err) {
-    console.error(err);
-    passErr.innerText = "Could not connect to server. Is the backend running?";
+  if (res.ok) {
+    // backend already set the login cookie
+    window.location.href = "dashboard.html";
+  } else {
+    passErr.innerText = res.data.message || "Signup failed";
   }
 });

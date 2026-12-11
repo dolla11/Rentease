@@ -1,7 +1,7 @@
-// Use the SAME hostname as the page so the login cookie is sent.
-// Page at http://127.0.0.1:5500  ->  API at http://127.0.0.1:5000
-// Page at http://localhost:5500  ->  API at http://localhost:5000
-const API = `http://${window.location.hostname || '127.0.0.1'}:5000`;
+// The frontend is served by the backend itself (same HTTPS origin),
+// so the API address is the page's own address: https://localhost:5000
+// This keeps the Secure + SameSite=Strict login cookie working.
+const API = window.location.origin;
 
 // Escape text before putting it in innerHTML (prevents XSS)
 function esc(value) {

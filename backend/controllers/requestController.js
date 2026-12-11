@@ -5,6 +5,7 @@ const {
     validateEnum,
     isValidId
 } = require('../utils/validators');
+const { notifyUser } = require('../utils/notifications');
 
 const PRIORITIES = ['low', 'medium', 'high'];
 const NEW_STATUSES = ['in_progress', 'resolved'];
@@ -22,6 +23,7 @@ const requestSelect = `
         p.ID AS propertyId,
         p.TITLE AS propertyTitle,
         p.ADDRESS AS address,
+        p.LANDLORD_ID AS landlordId,
         t.ID AS tenantId,
         t.USERNAME AS tenantName
     FROM MAINTENANCE_REQUESTS AS r
@@ -73,6 +75,15 @@ const createRequest = async (req, res) => {
         ]);
 
         const [created] = await db.query(requestSelect + ` WHERE r.ID = ?`, [result.insertId]);
+
+        // Step 9 of UC01: the landlord sees the new request (live, over the WebSocket)
+        notifyUser(created[0].landlordId, {
+            type: 'new_request',
+            requestId: created[0].id,
+            title: created[0].title,
+            priority: created[0].priority,
+            propertyTitle: created[0].propertyTitle
+        });
 
         // Step 8 of UC01: success message and the new request
         return res.status(201).json({
@@ -179,6 +190,14 @@ const updateRequestStatus = async (req, res) => {
         await db.query(`UPDATE MAINTENANCE_REQUESTS SET STATUS = ? WHERE ID = ?`, [status, id]);
 
         const [updated] = await db.query(requestSelect + ` WHERE r.ID = ?`, [id]);
+
+        // Tell the tenant straight away (sub variation 2 of UC01)
+        notifyUser(updated[0].tenantId, {
+            type: 'request_status',
+            requestId: id,
+            title: updated[0].title,
+            status: status
+        });
 
         return res.status(200).json({
             message: "Request status updated",

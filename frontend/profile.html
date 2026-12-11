@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile | RentEase</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <main class="page">
+    <h1>My Profile</h1>
+    <p class="section-description" id="profileInfo"></p>
+
+    <div class="panel">
+      <h2>Account details</h2>
+      <div id="profileMessage" class="message"></div>
+      <form id="profileForm" novalidate>
+        <div class="form-grid">
+          <div class="input-group">
+            <label for="profileName">Name</label>
+            <input type="text" id="profileName" required />
+          </div>
+          <div class="input-group">
+            <label for="profileEmail">Email</label>
+            <input type="email" id="profileEmail" disabled />
+          </div>
+          <div class="input-group">
+            <label for="profilePhone">Phone</label>
+            <input type="tel" id="profilePhone" placeholder="01012345678" />
+          </div>
+        </div>
+        <button type="submit">Save Changes</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Change password</h2>
+      <div id="passwordMessage" class="message"></div>
+      <form id="passwordForm" novalidate>
+        <div class="form-grid">
+          <div class="input-group">
+            <label for="currentPassword">Current password</label>
+            <input type="password" id="currentPassword" autocomplete="current-password" required />
+          </div>
+          <div class="input-group">
+            <label for="newPassword">New password</label>
+            <input type="password" id="newPassword" autocomplete="new-password" required />
+          </div>
+        </div>
+        <button type="submit">Change Password</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 RentEase. All rights reserved.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="profile.js"></script>
+</body>
+</html>

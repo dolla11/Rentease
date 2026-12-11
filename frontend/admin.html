@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | RentEase</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <main class="page">
+    <h1>Admin Panel</h1>
+    <p class="section-description">Review listings, manage user accounts and monitor login activity.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabListings">Pending Listings</button>
+      <button class="tab-btn" data-tab="tabUsers">Users</button>
+      <button class="tab-btn" data-tab="tabLogs">Security Logs</button>
+    </div>
+
+    <!-- Use Case UC02: Approve Rental Listing -->
+    <section id="tabListings" class="tab-content active">
+      <div class="panel">
+        <h2>Listings waiting for approval</h2>
+        <div id="listingMessage" class="message"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Property</th><th>Landlord</th><th>Rent</th><th>Details</th><th>Submitted</th><th>Decision</th></tr></thead>
+            <tbody id="pendingBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabUsers" class="tab-content">
+      <div class="panel">
+        <h2>Create a user</h2>
+        <div id="createUserMessage" class="message"></div>
+        <form id="createUserForm" novalidate>
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="newUserName">Name</label>
+              <input type="text" id="newUserName" required />
+            </div>
+            <div class="input-group">
+              <label for="newUserEmail">Email</label>
+              <input type="email" id="newUserEmail" required />
+            </div>
+            <div class="input-group">
+              <label for="newUserPassword">Password</label>
+              <input type="password" id="newUserPassword" autocomplete="new-password" required />
+            </div>
+            <div class="input-group">
+              <label for="newUserRole">Role</label>
+              <select id="newUserRole">
+                <option value="tenant">Tenant</option>
+                <option value="landlord">Landlord</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit">Create User</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>All users</h2>
+        <div id="usersMessage" class="message"></div>
+        <div class="filters">
+          <div class="input-group">
+            <label for="roleFilter">Show</label>
+            <select id="roleFilter">
+              <option value="">All roles</option>
+              <option value="tenant">Tenants</option>
+              <option value="landlord">Landlords</option>
+              <option value="admin">Admins</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabLogs" class="tab-content">
+      <div class="panel">
+        <h2>Authentication logs</h2>
+        <p class="section-description">Every sign up, login, failed login, blocked login and logout, with the IP address and time. New events appear live.</p>
+        <div class="filters">
+          <div class="input-group">
+            <label for="eventFilter">Event</label>
+            <select id="eventFilter">
+              <option value="">All events</option>
+              <option value="login_failed">Failed logins</option>
+              <option value="login_success">Successful logins</option>
+              <option value="login_blocked">Blocked logins</option>
+              <option value="signup">Sign ups</option>
+              <option value="logout">Logouts</option>
+            </select>
+          </div>
+          <button type="button" class="btn-light" id="refreshLogs">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Event</th><th>Email</th><th>User ID</th><th>IP address</th><th>Browser / client</th></tr></thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 RentEase. All rights reserved.</p>
+  </footer>
+
+  <div class="toast-box" id="toastBox"></div>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="live.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

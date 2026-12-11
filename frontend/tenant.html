@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Rentals | RentEase</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <main class="page">
+    <h1>My Rentals</h1>
+    <p class="section-description">Your lease, your applications and your maintenance requests.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabRequests">Maintenance Requests</button>
+      <button class="tab-btn" data-tab="tabLease">My Lease</button>
+      <button class="tab-btn" data-tab="tabApplications">My Applications</button>
+    </div>
+
+    <!-- Use Case UC01: Submit Maintenance Request -->
+    <section id="tabRequests" class="tab-content active">
+      <div class="panel" id="requestPanel">
+        <h2>Report a problem</h2>
+        <div id="requestMessage" class="message"></div>
+        <form id="requestForm" novalidate>
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="requestTitle">Title</label>
+              <input type="text" id="requestTitle" maxlength="100" placeholder="e.g. Broken AC" required />
+            </div>
+            <div class="input-group">
+              <label for="requestPriority">Priority</label>
+              <select id="requestPriority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="requestDescription">Description</label>
+            <textarea id="requestDescription" maxlength="1000" placeholder="What is wrong, and where in the property?" required></textarea>
+          </div>
+          <button type="submit">Submit Request</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>My requests</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Property</th><th>Priority</th><th>Status</th><th>Submitted</th><th>Last update</th></tr>
+            </thead>
+            <tbody id="requestsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabLease" class="tab-content">
+      <div id="leaseCards" class="cards"></div>
+    </section>
+
+    <section id="tabApplications" class="tab-content">
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Property</th><th>City</th><th>Rent</th><th>Status</th><th>Applied</th></tr>
+            </thead>
+            <tbody id="applicationsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 RentEase. All rights reserved.</p>
+  </footer>
+
+  <div class="toast-box" id="toastBox"></div>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="live.js"></script>
+  <script src="tenant.js"></script>
+</body>
+</html>

@@ -1,15 +1,21 @@
 const mysql = require("mysql2/promise");
+const fs = require("fs");
 const dotenv = require("dotenv");
 dotenv.config();
 
 // One connection pool for the whole app (Lab 6.1 / Lecture 8)
 const db = mysql.createPool({
     host: process.env.DB_HOST || "localhost",
-    port: 3306,
+    port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    connectionLimit: 10
+    connectionLimit: 10,
+    // A cloud database (for example Aiven MySQL) needs an encrypted connection.
+    // DB_SSL_CA is the path to the provider's CA certificate (empty for local MySQL).
+    ssl: process.env.DB_SSL_CA
+        ? { ca: fs.readFileSync(process.env.DB_SSL_CA), rejectUnauthorized: true }
+        : undefined
 }); // configs
 
 // Tables are created in this order: parents first, children after,

@@ -1,3 +1,6 @@
+// Login form (based on the base project's login.js)
+renderNavbar(null);
+
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
@@ -20,23 +23,11 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
 
   if (!valid) return;
 
-  try {
-    const res = await fetch(`${API}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ email, password })
-    });
+  const res = await api("/auth/login", "POST", { email, password });
 
-    const data = await res.json().catch(() => ({}));
-
-    if (res.ok) {
-      window.location.href = "home.html";
-    } else {
-      passErr.innerText = data.message || "Login failed";
-    }
-  } catch (err) {
-    console.error(err);
-    passErr.innerText = "Could not connect to server. Is the backend running?";
+  if (res.ok) {
+    window.location.href = "dashboard.html";
+  } else {
+    passErr.innerText = res.data.message || "Login failed";
   }
 });
