@@ -589,3 +589,15 @@ footer {
         padding: 25px 14px;
     }
 }
+
+/* BONUS: countdown timer */
+.countdown {
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.countdown-time {
+  font-size: 2rem;
+  font-weight: bold;
+  margin: 8px 0;
+}

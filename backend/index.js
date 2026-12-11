@@ -13,6 +13,7 @@ const applicationRouter = require('./routes/applicationRoutes');
 const leaseRouter = require('./routes/leaseRoutes');
 const requestRouter = require('./routes/requestRoutes');
 const dashboardRouter = require('./routes/dashboardRoutes');
+const countdownRouter = require('./routes/countdownRoutes');
 
 // Create an instance of the Express application
 const app = express(); 
@@ -39,6 +40,7 @@ app.use('/applications', applicationRouter);
 app.use('/leases', leaseRouter);
 app.use('/requests', requestRouter);
 app.use('/dashboard', dashboardRouter);
+app.use('/countdown', countdownRouter);
 
 // Unknown route: answer with JSON instead of an HTML page
 app.use((req, res) => {
