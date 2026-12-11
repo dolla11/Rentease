@@ -15,6 +15,7 @@ const signToken = require('../utils/signToken');
 const { cookieOptions, clearCookieOptions } = require('../utils/cookieOptions');
 const { encrypt, decrypt } = require('../utils/encryption');
 const { logAuthEvent } = require('../utils/authLogger');
+const { getFingerprint } = require('../utils/fingerprint');
 
 dotenv.config();
 
@@ -99,7 +100,7 @@ const registerUser = async (req, res) => {
         ]);
 
         // create token and set it in the cookie
-        const token = signToken(result.insertId, cleanRole);
+        const token = signToken(result.insertId, cleanRole, getFingerprint(req));
         res.cookie('jwt', token, cookieOptions);
 
         logAuthEvent(req, 'signup', cleanEmail, result.insertId);
@@ -183,7 +184,7 @@ const loginUser = async (req, res) => {
         }
 
         // create token and set it in the cookie
-        const token = signToken(user.ID, user.ROLE);
+        const token = signToken(user.ID, user.ROLE, getFingerprint(req));
         res.cookie('jwt', token, cookieOptions);
 
         logAuthEvent(req, 'login_success', cleanEmail, user.ID);

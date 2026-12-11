@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { db } = require('../db');
 const { notifications } = require('../utils/notifications');
+const { getFingerprint } = require('../utils/fingerprint');
 
 // Fixed value from the WebSocket standard, used to build the handshake answer
 const WEBSOCKET_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
@@ -76,6 +77,10 @@ const attachLiveServer = (server) => {
         let user;
         try {
             const decoded = jwt.verify(readCookie(req.headers.cookie, 'jwt'), process.env.JWT_SECRET);
+            // BONUS: the token must come from the browser it was made for
+            if (decoded.fp !== getFingerprint(req)) {
+                return refuse(socket, '401 Unauthorized');
+            }
             const [users] = await db.query(`SELECT ID, ROLE, IS_BLOCKED FROM USERS WHERE ID = ?`, [decoded.id]);
 
             if (users.length === 0 || users[0].IS_BLOCKED) {

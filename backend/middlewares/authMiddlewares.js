@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { db } = require('../db');
 const { clearCookieOptions } = require('../utils/cookieOptions');
+const { getFingerprint } = require('../utils/fingerprint');
 
 // Checks that the request has a valid JWT cookie (authentication)
 const verifyToken = async (req, res, next) => {
@@ -18,6 +19,14 @@ const verifyToken = async (req, res, next) => {
     } catch (error) {
         return res.status(401).json({
             message: "Invalid or expired token"
+        });
+    }
+
+    // BONUS: Token behaviour - the token only works from the browser,
+    // computer and website it was created for
+    if (decoded.fp !== getFingerprint(req)) {
+        return res.status(401).json({
+            message: "This token belongs to another browser"
         });
     }
 
