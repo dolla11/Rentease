@@ -13,12 +13,9 @@ const applicationRouter = require('./routes/applicationRoutes');
 const leaseRouter = require('./routes/leaseRoutes');
 const requestRouter = require('./routes/requestRoutes');
 const dashboardRouter = require('./routes/dashboardRoutes');
-const { securityHeaders } = require('./middlewares/securityHeaders');
 
 // Create an instance of the Express application
 const app = express(); 
-
-app.use(securityHeaders);
 
 // Use middleware to parse JSON data from request bodies
 app.use(express.json({ limit: '10kb' })); // a small limit stops very large bodies

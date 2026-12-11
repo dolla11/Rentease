@@ -108,7 +108,7 @@ const retrieveReceivedApplications = async (req, res) => {
 };
 
 // Finds an application with its listing and owner
-const findApplication = async (connection, id) => {
+const findApplication = async (database, id) => {
     const query = `
         SELECT a.ID, a.STATUS, a.TENANT_ID, a.LISTING_ID,
                l.MONTHLY_RENT, l.STATUS AS LISTING_STATUS,
@@ -118,13 +118,12 @@ const findApplication = async (connection, id) => {
         INNER JOIN PROPERTIES AS p ON l.PROPERTY_ID = p.ID
         WHERE a.ID = ?
     `;
-    const [rows] = await connection.query(query, [id]);
+    const [rows] = await database.query(query, [id]);
     return rows[0];
 };
 
 // PATCH /applications/:id/accept  (landlord)
-// Accepting creates a lease, so all steps run in ONE transaction:
-// if any step fails, everything is rolled back
+// Accepting an application also creates the lease
 const acceptApplication = async (req, res) => {
     if (!isValidId(req.params.id)) {
         return res.status(400).json({ message: "Invalid application ID" });
@@ -141,35 +140,28 @@ const acceptApplication = async (req, res) => {
         return res.status(400).json({ message: "endDate must be after startDate" });
     }
 
-    const connection = await db.getConnection();
-
     try {
-        await connection.beginTransaction();
-
-        const application = await findApplication(connection, id);
+        const application = await findApplication(db, id);
 
         if (!application) {
-            await connection.rollback();
             return res.status(404).json({ message: "Application not found" });
         }
         if (application.LANDLORD_ID !== req.user.id) {
-            await connection.rollback();
             return res.status(403).json({ message: "This application is not for your listing" });
         }
         if (application.STATUS !== 'pending' || application.LISTING_STATUS !== 'approved') {
-            await connection.rollback();
             return res.status(400).json({ message: "This application can no longer be accepted" });
         }
 
         // 1. Accept this application
-        await connection.query(`UPDATE APPLICATIONS SET STATUS = 'accepted' WHERE ID = ?`, [id]);
+        await db.query(`UPDATE APPLICATIONS SET STATUS = 'accepted' WHERE ID = ?`, [id]);
 
         // 2. Create the lease
         const leaseQuery = `
             INSERT INTO LEASES (APPLICATION_ID, PROPERTY_ID, TENANT_ID, MONTHLY_RENT, START_DATE, END_DATE)
             VALUES (?, ?, ?, ?, ?, ?)
         `;
-        const [leaseResult] = await connection.query(leaseQuery, [
+        const [leaseResult] = await db.query(leaseQuery, [
             id,
             application.PROPERTY_ID,
             application.TENANT_ID,
@@ -179,21 +171,19 @@ const acceptApplication = async (req, res) => {
         ]);
 
         // 3. The listing is now rented, so it leaves the public list
-        await connection.query(`UPDATE LISTINGS SET STATUS = 'rented' WHERE ID = ?`, [application.LISTING_ID]);
+        await db.query(`UPDATE LISTINGS SET STATUS = 'rented' WHERE ID = ?`, [application.LISTING_ID]);
 
         // 4. Reject the other pending applications for the same listing
-        const [others] = await connection.query(
+        const [others] = await db.query(
             `SELECT TENANT_ID FROM APPLICATIONS WHERE LISTING_ID = ? AND ID <> ? AND STATUS = 'pending'`,
             [application.LISTING_ID, id]
         );
-        await connection.query(
+        await db.query(
             `UPDATE APPLICATIONS SET STATUS = 'rejected' WHERE LISTING_ID = ? AND ID <> ? AND STATUS = 'pending'`,
             [application.LISTING_ID, id]
         );
 
-        await connection.commit();
-
-        // Live notifications only after the commit succeeded
+        // 5. Live notifications to the tenants
         const [titleRows] = await db.query(`SELECT TITLE FROM PROPERTIES WHERE ID = ?`, [application.PROPERTY_ID]);
         const propertyTitle = titleRows.length ? titleRows[0].TITLE : 'the property';
         notifyUser(application.TENANT_ID, { type: 'application_status', status: 'accepted', propertyTitle: propertyTitle });
@@ -211,10 +201,7 @@ const acceptApplication = async (req, res) => {
             }
         });
     } catch (error) {
-        await connection.rollback();
         return res.status(500).json({ message: "Database error" });
-    } finally {
-        connection.release(); // always give the connection back to the pool
     }
 };
 
