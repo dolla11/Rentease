@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Properties | RentEase</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <main class="page">
+    <h1>My Properties</h1>
+    <p class="section-description">Manage your properties, listings, tenants and maintenance requests.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabProperties">Properties</button>
+      <button class="tab-btn" data-tab="tabListings">Listings</button>
+      <button class="tab-btn" data-tab="tabApplications">Applications</button>
+      <button class="tab-btn" data-tab="tabLeases">Leases</button>
+      <button class="tab-btn" data-tab="tabRequests">Maintenance</button>
+    </div>
+
+    <!-- Properties (CRUD) -->
+    <section id="tabProperties" class="tab-content active">
+      <div class="panel">
+        <h2 id="propertyFormTitle">Add a property</h2>
+        <div id="propertyMessage" class="message"></div>
+        <form id="propertyForm" novalidate>
+          <input type="hidden" id="propertyId" />
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="propTitle">Title</label>
+              <input type="text" id="propTitle" maxlength="100" required />
+            </div>
+            <div class="input-group">
+              <label for="propAddress">Address</label>
+              <input type="text" id="propAddress" maxlength="255" required />
+            </div>
+            <div class="input-group">
+              <label for="propCity">City</label>
+              <input type="text" id="propCity" maxlength="100" required />
+            </div>
+            <div class="input-group">
+              <label for="propType">Type</label>
+              <select id="propType">
+                <option value="apartment">Apartment</option>
+                <option value="house">House</option>
+                <option value="studio">Studio</option>
+                <option value="villa">Villa</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="propBedrooms">Bedrooms</label>
+              <input type="number" id="propBedrooms" min="0" max="20" value="1" />
+            </div>
+            <div class="input-group">
+              <label for="propBathrooms">Bathrooms</label>
+              <input type="number" id="propBathrooms" min="0" max="20" value="1" />
+            </div>
+            <div class="input-group">
+              <label for="propArea">Area (m&sup2;)</label>
+              <input type="number" id="propArea" min="1" step="0.01" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="propDescription">Description</label>
+            <textarea id="propDescription" maxlength="2000"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="propertySubmit">Add Property</button>
+            <button type="button" class="btn-light" id="propertyCancel" style="display:none">Cancel editing</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>My properties</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>City</th><th>Type</th><th>Rooms</th><th>Area</th><th>Actions</th></tr></thead>
+            <tbody id="propertiesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Listings -->
+    <section id="tabListings" class="tab-content">
+      <div class="panel">
+        <h2 id="listingFormTitle">Publish a listing</h2>
+        <p class="section-description">New and edited listings are reviewed by an admin before tenants can see them.</p>
+        <div id="listingMessage" class="message"></div>
+        <form id="listingForm" novalidate>
+          <input type="hidden" id="listingId" />
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="listingProperty">Property</label>
+              <select id="listingProperty"></select>
+            </div>
+            <div class="input-group">
+              <label for="listingRent">Monthly rent (EGP)</label>
+              <input type="number" id="listingRent" min="1" />
+            </div>
+            <div class="input-group">
+              <label for="listingDate">Available from</label>
+              <input type="date" id="listingDate" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="listingDescription">Description</label>
+            <textarea id="listingDescription" maxlength="2000"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="listingSubmit">Send for Approval</button>
+            <button type="button" class="btn-light" id="listingCancel" style="display:none">Cancel editing</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>My listings</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Property</th><th>Rent</th><th>Available</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="listingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Applications -->
+    <section id="tabApplications" class="tab-content">
+      <div class="panel">
+        <h2>Applications for my listings</h2>
+        <p class="section-description">Accepting an application creates the lease, marks the listing as rented and rejects the other applicants.</p>
+        <div id="applicationMessage" class="message"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tenant</th><th>Property</th><th>Message</th><th>Status</th><th>Lease dates / Actions</th></tr></thead>
+            <tbody id="applicationsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leases -->
+    <section id="tabLeases" class="tab-content">
+      <div class="panel">
+        <h2>Leases on my properties</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Property</th><th>Tenant</th><th>Rent</th><th>Dates</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="leasesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Maintenance requests -->
+    <section id="tabRequests" class="tab-content">
+      <div class="panel">
+        <h2>Maintenance requests</h2>
+        <div id="requestMessage" class="message"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Request</th><th>Property</th><th>Tenant</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead>
+            <tbody id="requestsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 RentEase. All rights reserved.</p>
+  </footer>
+
+  <div class="toast-box" id="toastBox"></div>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="live.js"></script>
+  <script src="landlord.js"></script>
+</body>
+</html>
