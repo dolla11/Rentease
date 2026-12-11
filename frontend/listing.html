@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listing Details | RentEase</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <main class="page">
+    <p><a href="index.html">&larr; Back to all rentals</a></p>
+
+    <div id="listingDetails" class="panel">
+      <p class="placeholder">Loading...</p>
+    </div>
+
+    <!-- Shown only to logged-in tenants -->
+    <div id="applyPanel" class="panel" style="display:none">
+      <h2>Apply for this rental</h2>
+      <div id="applyMessage" class="message"></div>
+      <form id="applyForm">
+        <div class="input-group">
+          <label for="applyText">Message to the landlord (optional)</label>
+          <textarea id="applyText" maxlength="500" placeholder="Introduce yourself and say when you can move in."></textarea>
+        </div>
+        <button type="submit">Send Application</button>
+      </form>
+    </div>
+
+    <div id="loginHint" class="panel" style="display:none">
+      <p>Want to rent this place? <a href="login.html">Log in</a> or <a href="signup.html">sign up</a> as a tenant to apply.</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 RentEase. All rights reserved.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="listing.js"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
+const path = require('path');
 const dotenv = require('dotenv');
 dotenv.config();
 
@@ -12,9 +13,12 @@ const applicationRouter = require('./routes/applicationRoutes');
 const leaseRouter = require('./routes/leaseRoutes');
 const requestRouter = require('./routes/requestRoutes');
 const dashboardRouter = require('./routes/dashboardRoutes');
+const { securityHeaders } = require('./middlewares/securityHeaders');
 
 // Create an instance of the Express application
 const app = express(); 
+
+app.use(securityHeaders);
 
 // Use middleware to parse JSON data from request bodies
 app.use(express.json({ limit: '10kb' })); // a small limit stops very large bodies
@@ -25,6 +29,10 @@ app.use(cors({
 }));
 app.use(cookieParser());
 // FIX: rate limiting is now applied only to POST /auth/login (middlewares/rateLimiter.js)
+
+// The frontend pages are served by the same HTTPS server (same origin),
+// so the Secure + SameSite=Strict cookie is always sent with fetch()
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 app.use('/users', userRouter);
 app.use('/auth', authRouter);
