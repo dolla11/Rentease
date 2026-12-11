@@ -6,6 +6,7 @@ const {
     validateDate,
     isValidId
 } = require('../utils/validators');
+const { notifyUser, notifyRole } = require('../utils/notifications');
 
 // Listing columns joined with their property (INNER JOIN, Lab 7)
 const listingSelect = `
@@ -178,6 +179,9 @@ const createListing = async (req, res) => {
 
         const [created] = await db.query(listingSelect + ` WHERE l.ID = ?`, [result.insertId]);
 
+        // Tell every connected admin that a listing is waiting for review
+        notifyRole('admin', { type: 'listing_pending', listingId: created[0].id, propertyTitle: created[0].propertyTitle });
+
         return res.status(201).json({
             message: "Listing created and sent for admin approval",
             data: created[0]
@@ -240,6 +244,8 @@ const updateListing = async (req, res) => {
         ]);
 
         const [updated] = await db.query(listingSelect + ` WHERE l.ID = ?`, [id]);
+
+        notifyRole('admin', { type: 'listing_pending', listingId: id, propertyTitle: updated[0].propertyTitle });
 
         return res.status(200).json({
             message: "Listing updated and sent for admin approval again",
@@ -314,6 +320,9 @@ const approveListing = async (req, res) => {
 
         const [updated] = await db.query(listingSelect + ` WHERE l.ID = ?`, [id]);
 
+        // Step 9 of UC02: the landlord is told the listing is now public
+        notifyUser(updated[0].landlordId, { type: 'listing_reviewed', status: 'approved', propertyTitle: updated[0].propertyTitle });
+
         return res.status(200).json({
             message: "Listing approved successfully",
             data: updated[0]
@@ -357,6 +366,8 @@ const rejectListing = async (req, res) => {
         await db.query(query, [cleanText(reason), req.user.id, id]);
 
         const [updated] = await db.query(listingSelect + ` WHERE l.ID = ?`, [id]);
+
+        notifyUser(updated[0].landlordId, { type: 'listing_reviewed', status: 'rejected', propertyTitle: updated[0].propertyTitle });
 
         return res.status(200).json({
             message: "Listing rejected",

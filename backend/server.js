@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');
 const { app } = require('./index.js');
+const { attachLiveServer } = require('./websocket/liveServer');
 const {
   db,
   createUserTable,
@@ -64,7 +65,12 @@ async function startServer() {
       cert: fs.readFileSync(path.join(__dirname, 'certs', 'cert.pem'))
     };
 
-    https.createServer(httpsOptions, app).listen(process.env.PORT, process.env.HOSTNAME, () => {
+    const httpsServer = https.createServer(httpsOptions, app);
+
+    // WebSockets run on the same HTTPS server (wss://localhost:5000/ws)
+    attachLiveServer(httpsServer);
+
+    httpsServer.listen(process.env.PORT, process.env.HOSTNAME, () => {
       console.log(`Secure server is running at https://${process.env.HOSTNAME}:${process.env.PORT}`);
     });
 

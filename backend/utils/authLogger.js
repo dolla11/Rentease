@@ -4,6 +4,7 @@
 // The controller does not wait for the database, so login stays fast.
 const EventEmitter = require('events');
 const { db } = require('../db');
+const { notifyRole } = require('./notifications');
 
 const authEvents = new EventEmitter();
 
@@ -42,6 +43,14 @@ const logAuthEvent = (req, event, email, userId) => {
     console.log(`[AUTH] ${new Date().toISOString()} ${log.event} ${log.email} ${log.ipAddress}`);
 
     authEvents.emit('auth', log);
+
+    // Admins with the Security Logs page open see the event live
+    notifyRole('admin', {
+        type: 'auth_event',
+        event: log.event,
+        email: log.email,
+        ipAddress: log.ipAddress
+    });
 };
 
 module.exports = {
